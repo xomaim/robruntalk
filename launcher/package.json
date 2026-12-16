@@ -1,0 +1,33 @@
+{
+  "name": "rob-run-launcher",
+  "version": "0.1.0",
+  "description": "Launcher for Rob Run by bloom",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.bloom.robrun.launcher",
+    "productName": "bloom",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**",
+      "assets/**",
+      "game-data.json"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "assets/icon.png"
+    },
+    "portable": {
+      "artifactName": "bloom.exe"
+    }
+  },
+  "author": "bloom"
+}

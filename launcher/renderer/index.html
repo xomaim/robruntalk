@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self'; img-src 'self' data:; style-src 'self'">
+<title>Rob Run Launcher</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="intro">
+    <video id="introVideo" src="../assets/bloom_intro.mp4" muted playsinline></video>
+    <span class="skip">click to skip</span>
+  </div>
+
+  <div id="app" class="hidden">
+    <header class="titlebar">
+      <img src="../assets/bloom_star.png" alt="bloom" class="mini-star">
+      <span class="drag"></span>
+      <button id="avatarBtn" class="avatar" aria-label="Your profile"><span id="avatarFallback"></span><img id="avatarImg" alt="" class="hidden"></button>
+      <button id="minBtn" aria-label="Minimize">&#8211;</button>
+      <button id="closeBtn" aria-label="Close">&#10005;</button>
+    </header>
+
+    <main>
+      <p class="eyebrow">bloom</p>
+      <h1 id="worldName">Looty Bay</h1>
+      <p id="gameLine" class="status"></p>
+      <button id="playBtn" class="play">Play</button>
+      <button id="settingsBtn" class="ghost">Settings</button>
+      <p id="error" class="error"></p>
+    </main>
+
+    <footer><span id="version"></span><span id="who"></span></footer>
+
+    <aside id="settings" class="hidden">
+      <div class="panel">
+        <h2>Settings</h2>
+        <div class="profile">
+          <div class="avatar big"><span id="avatarFallback2"></span><img id="avatarImg2" alt="" class="hidden"></div>
+          <button id="pickAvatar" class="ghost">Change avatar</button>
+        </div>
+        <label>Display name
+          <input id="displayName" maxlength="20" spellcheck="false">
+        </label>
+        <label class="check"><input type="checkbox" id="closeOnPlay"> Close launcher after Play</label>
+        <p id="settingsErr" class="error"></p>
+        <button id="closeSettings" class="play small">Done</button>
+      </div>
+    </aside>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
