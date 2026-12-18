@@ -1,7 +1,7 @@
 {
   "launcherName": "bloom",
   "gameName": "Rob Run",
-  "world": "Looty Bay",
   "version": "0.1.0",
-  "launchUrl": "steam://rungameid/4262460"
+  "appId": "4262460",
+  "launchUrl": ""
 }

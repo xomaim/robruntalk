@@ -1,9 +1,9 @@
 const $ = (id) => document.getElementById(id);
 const api = window.launcher || {
-  getData: async () => ({ gameName: 'Rob Run', world: 'Looty Bay', version: '0.1.0' }),
-  getSettings: async () => ({ displayName: 'Player', avatar: '', closeOnPlay: true }),
+  getData: async () => ({ gameName: 'Rob Run', launcherName: 'bloom', version: '0.1.0' }),
+  getSettings: async () => ({ displayName: 'Player', avatar: '', closeOnPlay: true, windowMode: 'fullscreen', resolution: 'native', directx: 'auto' }),
   setSettings: async (s) => s, pickAvatar: async () => null,
-  play: async () => ({ ok: false, error: 'Preview only.' }), minimize() {}, close() {}
+  play: async () => ({ ok: false, error: 'Preview only.' }), minimize() {}, maximize() {}, close() {}
 };
 let settings, data;
 
@@ -12,7 +12,7 @@ function endIntro() {
   if (intro.classList.contains('fade')) return;
   intro.classList.add('fade');
   $('app').classList.remove('hidden');
-  setTimeout(() => intro.remove(), 650);
+  setTimeout(() => intro.remove(), 350);
 }
 
 function renderProfile() {
@@ -28,31 +28,34 @@ function renderProfile() {
 
 async function init() {
   [data, settings] = await Promise.all([api.getData(), api.getSettings()]);
-  $('worldName').textContent = data.world;
+  $('title').textContent = data.launcherName || 'bloom';
   $('gameLine').textContent = data.gameName;
   $('version').textContent = 'v' + data.version;
   $('displayName').value = settings.displayName;
   $('closeOnPlay').checked = settings.closeOnPlay;
+  for (const k of ['windowMode', 'resolution', 'directx']) $(k).value = settings[k];
   renderProfile();
 
   const v = $('introVideo');
-  v.muted = false; v.volume = 0.8;
-  v.addEventListener('ended', () => setTimeout(endIntro, 400));
+  v.muted = false; v.volume = 0.8; v.playbackRate = 2;
+  v.addEventListener('ended', endIntro);
   v.addEventListener('error', endIntro);
   $('intro').addEventListener('click', endIntro);
   v.play().catch(() => { v.muted = true; v.play().catch(endIntro); });
 }
 
+const showSettings = (on) => $('views').classList.toggle('settings', on);
+
 $('playBtn').onclick = async () => {
   $('error').textContent = '';
-  $('playBtn').textContent = 'Entering...';
+  $('playBtn').textContent = 'Starting...';
   const r = await api.play();
   if (!r.ok) { $('error').textContent = r.error; $('playBtn').textContent = 'Play'; }
 };
-const openSettings = () => $('settings').classList.remove('hidden');
-$('settingsBtn').onclick = openSettings;
-$('avatarBtn').onclick = openSettings;
-$('closeSettings').onclick = () => $('settings').classList.add('hidden');
+$('settingsBtn').onclick = () => showSettings(true);
+$('avatarBtn').onclick = () => showSettings(true);
+$('backBtn').onclick = () => showSettings(false);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') showSettings(false); });
 $('pickAvatar').onclick = async () => {
   $('settingsErr').textContent = '';
   const r = await api.pickAvatar();
@@ -61,11 +64,12 @@ $('pickAvatar').onclick = async () => {
   settings = r; renderProfile();
 };
 $('displayName').oninput = async (e) => {
-  const name = e.target.value.trim() || 'Player';
-  settings = await api.setSettings({ displayName: name }); renderProfile();
+  settings = await api.setSettings({ displayName: e.target.value.trim() || 'Player' }); renderProfile();
 };
 $('closeOnPlay').onchange = async (e) => { settings = await api.setSettings({ closeOnPlay: e.target.checked }); };
+for (const k of ['windowMode', 'resolution', 'directx']) $(k).onchange = async (e) => { settings = await api.setSettings({ [k]: e.target.value }); };
 $('minBtn').onclick = () => api.minimize();
+$('maxBtn').onclick = () => api.maximize();
 $('closeBtn').onclick = () => api.close();
 
 init();

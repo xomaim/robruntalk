@@ -5,7 +5,7 @@ const path = require('path');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
-const defaults = { displayName: 'Player', avatar: '', launchUrl: '', closeOnPlay: true };
+const defaults = { displayName: 'Player', avatar: '', closeOnPlay: true, windowMode: 'fullscreen', resolution: 'native', directx: 'auto' };
 
 function loadSettings() {
   try { return { ...defaults, ...JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) }; }
@@ -43,10 +43,23 @@ ipcMain.handle('avatar:pick', async () => {
   return merged;
 });
 
+// Graphics settings become Steam launch options (Unity-style flags).
+function launchArgs(s) {
+  const a = [];
+  if (s.windowMode === 'fullscreen') a.push('-screen-fullscreen', '1');
+  if (s.windowMode === 'windowed') a.push('-screen-fullscreen', '0');
+  if (s.windowMode === 'borderless') a.push('-popupwindow');
+  if (s.resolution !== 'native') { const [w, h] = s.resolution.split('x'); a.push('-screen-width', w, '-screen-height', h); }
+  if (s.directx === '11') a.push('-force-d3d11');
+  if (s.directx === '12') a.push('-force-d3d12');
+  return a.join(' ');
+}
+
 ipcMain.handle('game:play', async () => {
   const s = loadSettings();
   const gd = JSON.parse(fs.readFileSync(path.join(__dirname, 'game-data.json'), 'utf8'));
-  const url = s.launchUrl || gd.launchUrl;
+  const args = launchArgs(s);
+  const url = gd.launchUrl || `steam://run/${gd.appId}//${encodeURIComponent(args)}/`;
   try {
     await shell.openExternal(url);
     if (s.closeOnPlay) setTimeout(() => app.quit(), 2000);
@@ -55,6 +68,7 @@ ipcMain.handle('game:play', async () => {
 });
 
 ipcMain.on('win:minimize', () => win.minimize());
+ipcMain.on('win:maximize', () => (win.isFullScreen() ? win.setFullScreen(false) : win.isMaximized() ? win.unmaximize() : win.maximize()));
 ipcMain.on('win:close', () => app.quit());
 
 app.whenReady().then(createWindow);
